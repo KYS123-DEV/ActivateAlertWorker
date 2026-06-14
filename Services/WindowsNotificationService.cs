@@ -1,0 +1,24 @@
+﻿using Microsoft.Toolkit.Uwp.Notifications;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+/// <summary>
+/// 윈도우 OS의 API를 호출하는 구체적인 인프라 로직
+/// </summary>
+namespace ActivateAlertWorker.Services
+{
+  class WindowsNotificationService : INotificationService
+  {
+    public void ShowNotification(string title, string message)
+    {
+      // 윈도우 시스템 알림창 가동
+      new ToastContentBuilder()
+          .AddText(title)
+          .AddText(message)
+          .Show();
+    }
+  }
+}
