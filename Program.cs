@@ -1,8 +1,6 @@
-﻿using System;
-using System.Windows;
+﻿using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
-using ActivateAlertWorker;
 using ActivateAlertWorker.Services;
 using ActivateAlertWorker.ViewModels;
 using ActivateAlertWorker.Views;

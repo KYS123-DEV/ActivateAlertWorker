@@ -14,6 +14,9 @@ namespace ActivateAlertWorker.Services
   {
     public void ShowNotification(string title, string message)
     {
+      // 현재 화면에 떠 있거나 대기열에 있는 이 프로그램의 모든 알림을 즉시 강제 삭제
+      ToastNotificationManagerCompat.History.Clear();
+
       // 윈도우 시스템 알림창 가동
       new ToastContentBuilder()
           .AddText(title)

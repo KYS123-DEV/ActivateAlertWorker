@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:ActivateAlertWorker"
         mc:Ignorable="d"
         Title="일정 간격 알림 마스터" Height="300" Width="350">
-    <Grid Margin="20">
+   <Grid Margin="20">
     <Grid.RowDefinitions>
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="*"/>
@@ -19,13 +19,29 @@
 
     <Border Grid.Row="1" Background="White" CornerRadius="8" Padding="15" Margin="0,10">
       <TextBlock Text="{Binding StatusMessage}" 
-                       FontSize="14" Foreground="#555555"
+                       FontSize="18" Foreground="#555555"
                        HorizontalAlignment="Center" VerticalAlignment="Center"
                        TextWrapping="Wrap"/>
     </Border>
 
-    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+    <StackPanel Grid.Row="1" VerticalAlignment="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,15">
+      <TextBlock Text="알림 주기: " VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Foreground="#555555"/>
 
+      <TextBox Width="60" Height="28" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" 
+                 FontSize="14" Margin="5,0"
+                 Text="{Binding NotificationInterval, UpdateSourceTrigger=PropertyChanged}"/>
+
+      <ComboBox Width="70" Height="28" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" 
+                  FontSize="14"
+                  SelectedValue="{Binding SelectedTimeUnit, UpdateSourceTrigger=PropertyChanged}"
+                  SelectedValuePath="Tag">
+        <ComboBoxItem Content="초" Tag="Second"/>
+        <ComboBoxItem Content="분" Tag="Minute" IsSelected="True"/>
+        <ComboBoxItem Content="시" Tag="Hour"/>
+      </ComboBox>
+    </StackPanel>
+
+    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
       <Button Content="서비스 시작" Width="120" Height="40" 
                     Background="#007AFF" Foreground="White" FontWeight="Bold"
                     Command="{Binding StartServiceCommand}"/>

@@ -1,12 +1,8 @@
 ﻿using ActivateAlertWorker.Services;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using System;
-using System.CodeDom;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
+using System.Windows;
+using static ActivateAlertWorker.Helpers.TimeConverterHelper;
 
 // 관찰자 패턴(INotifyPropertyChanged) 코드를 백그라운드에서 자동으로 빌드
 namespace ActivateAlertWorker.ViewModels
@@ -18,7 +14,6 @@ namespace ActivateAlertWorker.ViewModels
     private Task? _timerTask;
     private static string SERVICE_PAUSED_MESSAGE = "서비스 중지됨";
     private static string SERVICE_RUNNING_MESSAGE = "일정 간격 알림 서비스 구동 중...";
-    private static TimeSpan TIMER_INTERVAL = TimeSpan.FromMinutes(1);
 
     // UI에 바인딩되어 알림 상태를 표시할 속성
     [ObservableProperty]
@@ -26,6 +21,14 @@ namespace ActivateAlertWorker.ViewModels
 
     [ObservableProperty]
     private bool _isServiceRunning = false;
+
+    //입력 받을 정수 값 (알람 간격)
+    [ObservableProperty]
+    private string _notificationInterval = "1";
+
+    // 선택된 시간 단위 (기본값: "Minute")
+    [ObservableProperty]
+    private string _selectedTimeUnit = "Minute";
 
     // 의존성 주입(DI)을 통해 알림 인프라 서비스를 받아옴 (결합도 최소화)
     public MainViewModel(INotificationService notificationService)
@@ -39,17 +42,27 @@ namespace ActivateAlertWorker.ViewModels
     {
       if (IsServiceRunning) return;
 
+      // 입력값 유효성 검증 규칙
+      if (!int.TryParse(NotificationInterval, out int interval) || interval < 1 || interval > 60)
+      {
+        MessageBox.Show("주기는 1부터 60 사이의 정수만 입력할 수 있습니다.", "입력 오류", MessageBoxButton.OK, MessageBoxImage.Warning);
+        return;
+      }
+
+      // 입력받은 단위에 맞는 TimeSpan 시간 객체 추출
+      TimeSpan calculatedPeriod = CalculateTimeSpan(interval, SelectedTimeUnit);
+
       IsServiceRunning = true;
-      StatusMessage = SERVICE_RUNNING_MESSAGE;
+      StatusMessage = $"{SERVICE_RUNNING_MESSAGE} (주기: {NotificationInterval}{GetUnitKoreanName(SelectedTimeUnit)})";
 
       _cts = new CancellationTokenSource();
 
       // 백그라운드 타이머 작업을 비동기(Async)로 실행.
       // 이때 UI 스레드는 조금도 차단(Blocking)되지 않고 자유롭게 유지.
-      _timerTask = RunPeriodicTimerAsync(_cts.Token);
+      _timerTask = RunPeriodicTimerAsync(calculatedPeriod, _cts.Token);
     }
 
-    // UI의 "중지" 버튼과 연결될 명령(Command)
+    // UI의 "중지" 버튼과 연결될 명령(Command) : 작업이 완전히 종료될 때까지 대기 후 종료
     [RelayCommand]
     public async Task StopService()
     {
@@ -76,18 +89,34 @@ namespace ActivateAlertWorker.ViewModels
       }
     }
 
+    // UI의 "중지" 버튼과 연결될 명령(Command) : 즉시 종료
+    [RelayCommand]
+    public void StopServiceImmediately()
+    {
+      if (!IsServiceRunning) return;
+
+      // 비동기 루프 취소 신호 발송
+      _cts?.Cancel();
+      _cts?.Dispose();
+      _cts = null;
+      IsServiceRunning = false;
+      StatusMessage = SERVICE_PAUSED_MESSAGE;
+
+      _timerTask = null;
+    }
+
     /// <summary>
     /// 핵심 비동기 백그라운드 루프 (O(1) Memory & Non-blocking Thread)
     /// </summary>
-    private async Task RunPeriodicTimerAsync(CancellationToken token)
+    private async Task RunPeriodicTimerAsync(TimeSpan period, CancellationToken token)
     {
       //고성능 타이머 객체
-      using var timer = new PeriodicTimer(TIMER_INTERVAL);
+      using var timer = new PeriodicTimer(period);
 
       try
       {
         // 첫 실행 시 즉시 알림을 한 번 띄우고 시작.
-        _notificationService.ShowNotification("📢 알림 서비스 시작", $"지금부터 {TIMER_INTERVAL}분마다 알림을 발송합니다.");
+        _notificationService.ShowNotification("📢 알림 서비스 시작", $"선택하신 주기({period:hh\\:mm\\:ss})로 알림을 시작합니다.");
 
         // 1분마다 타이머가 신호를 줄 때까지 스레드를 완전히 OS에 반환하고 비동기 대기.
         while (await timer.WaitForNextTickAsync(token))
