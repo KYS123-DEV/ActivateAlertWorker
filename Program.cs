@@ -51,7 +51,7 @@ public class Program
     {
       // 6. 프로그램 종료 시 안전하게 리소스 해제 (Graceful Shutdown)
       // 비동기 메서드를 동기 context(Main)에서 안전하게 닫기 위해 GetAwaiter()를 사용.
-      try { host.StopAsync().GetAwaiter().GetResult(); } catch { }
+      try { host.StopAsync().GetAwaiter().GetResult(); } catch {}
       host.Dispose();
     }
   }

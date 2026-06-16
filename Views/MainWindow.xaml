@@ -3,53 +3,65 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:ActivateAlertWorker"
+        xmlns:local="clr-namespace:ActivateAlertWorker.Views"
         mc:Ignorable="d"
-        Title="일정 간격 알림 마스터" Height="300" Width="350">
-   <Grid Margin="20">
+        Title="일정 간격 알림 마스터" Height="350" Width="360">
+  <Grid Margin="20">
     <Grid.RowDefinitions>
+      <RowDefinition Height="Auto"/>
       <RowDefinition Height="Auto"/>
       <RowDefinition Height="*"/>
       <RowDefinition Height="Auto"/>
+      <RowDefinition Height="Auto"/>
     </Grid.RowDefinitions>
 
-    <TextBlock Text="BASIC NOTIFIER SYSTEM" 
-               FontSize="18" FontWeight="Bold" Foreground="#333333"
-               HorizontalAlignment="Center" Margin="0,0,0,10"/>
+    <TextBlock Grid.Row="0" 
+                   Text="BASIC NOTIFIER SYSTEM" 
+                   FontSize="16" FontWeight="Bold" Foreground="#333333"
+                   HorizontalAlignment="Center" Margin="0,0,0,10"/>
 
-    <Border Grid.Row="1" Background="White" CornerRadius="8" Padding="15" Margin="0,10">
+    <TextBlock Grid.Row="1" 
+                   Text="{Binding CurrentTimeValue}" 
+                   FontSize="36" FontWeight="ExtraBold" Foreground="#FF9500"
+                   FontFamily="Consolas"
+                   HorizontalAlignment="Center" Margin="0,5"/>
+
+    <Border Grid.Row="2" 
+                Background="#F5F5F7" CornerRadius="8" Padding="15" Margin="0,10">
       <TextBlock Text="{Binding StatusMessage}" 
-                       FontSize="18" Foreground="#555555"
+                       FontSize="18" Foreground="#555555" FontWeight="SemiBold"
                        HorizontalAlignment="Center" VerticalAlignment="Center"
-                       TextWrapping="Wrap"/>
+                       TextAlignment="Center" TextWrapping="Wrap"/>
     </Border>
 
-    <StackPanel Grid.Row="1" VerticalAlignment="Bottom" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,0,0,15">
+    <StackPanel Grid.Row="3" 
+                    Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,5,0,15">
       <TextBlock Text="알림 주기: " VerticalAlignment="Center" FontSize="13" FontWeight="SemiBold" Foreground="#555555"/>
 
       <TextBox Width="60" Height="28" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" 
-                 FontSize="14" Margin="5,0"
-                 Text="{Binding NotificationInterval, UpdateSourceTrigger=PropertyChanged}"/>
+                     FontSize="14" Margin="5,0"
+                     Text="{Binding NotificationInterval, UpdateSourceTrigger=PropertyChanged}"/>
 
       <ComboBox Width="70" Height="28" VerticalContentAlignment="Center" HorizontalContentAlignment="Center" 
-                  FontSize="14"
-                  SelectedValue="{Binding SelectedTimeUnit, UpdateSourceTrigger=PropertyChanged}"
-                  SelectedValuePath="Tag">
+                      FontSize="14"
+                      SelectedValue="{Binding SelectedTimeUnit, UpdateSourceTrigger=PropertyChanged}"
+                      SelectedValuePath="Tag">
         <ComboBoxItem Content="초" Tag="Second"/>
         <ComboBoxItem Content="분" Tag="Minute" IsSelected="True"/>
         <ComboBoxItem Content="시" Tag="Hour"/>
       </ComboBox>
     </StackPanel>
 
-    <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center">
+    <StackPanel Grid.Row="4" 
+                    Orientation="Horizontal" HorizontalAlignment="Center">
       <Button Content="서비스 시작" Width="120" Height="40" 
-                    Background="#007AFF" Foreground="White" FontWeight="Bold"
+                    Background="#007AFF" Foreground="White" FontWeight="Bold" Margin="0,0,10,0"
                     Command="{Binding StartServiceCommand}"/>
-      
-      <Button Content="서비스 중지" Width="120" Height="40" 
-                    Background="#FF3B30" Foreground="White" FontWeight="Bold"
-                    Command="{Binding StopServiceCommand}"/>
 
+      <Button Content="서비스 중지" Width="120" Height="40" 
+                    Background="#FF3B30" Foreground="White" FontWeight="Bold" Margin="10,0,0,0"
+                    Command="{Binding StopServiceCommand}"/>
     </StackPanel>
   </Grid>
 </Window>
+   
